@@ -1,0 +1,25 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Carpetas del IDE y del compilador
+/.idea
+.kotlin/
+
+# Plantilla privada de terceros: no se publica
+app/src/main/assets/plantilla_formatos.pdf
+
+# Imágenes de prueba personales: cada quien pone las suyas
+app/src/main/assets/pruebas/
