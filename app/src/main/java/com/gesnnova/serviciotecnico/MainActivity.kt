@@ -33,11 +33,13 @@ import com.gesnnova.serviciotecnico.pdf.GeneradorReporte
 import com.gesnnova.serviciotecnico.pdf.coordenadas.VerificadorCajas
 import com.gesnnova.serviciotecnico.pdf.datosDePrueba
 import com.gesnnova.serviciotecnico.ui.theme.ServiciotecnicoTheme
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
