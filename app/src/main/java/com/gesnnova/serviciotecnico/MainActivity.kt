@@ -28,8 +28,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gesnnova.serviciotecnico.data.local.ServicioDao
+import com.gesnnova.serviciotecnico.data.local.ServicioEntity
+import com.gesnnova.serviciotecnico.data.repositorio.AjustesRepositorio
+import com.gesnnova.serviciotecnico.data.repositorio.AjustesTecnico
 import com.gesnnova.serviciotecnico.pdf.CalibrationGridGenerator
 import com.gesnnova.serviciotecnico.pdf.GeneradorReporte
+import com.gesnnova.serviciotecnico.pdf.TipoServicio
 import com.gesnnova.serviciotecnico.pdf.coordenadas.VerificadorCajas
 import com.gesnnova.serviciotecnico.pdf.datosDePrueba
 import com.gesnnova.serviciotecnico.ui.theme.ServiciotecnicoTheme
@@ -38,16 +44,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject lateinit var servicioDao: ServicioDao
+    @Inject lateinit var ajustesRepositorio: AjustesRepositorio
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             ServiciotecnicoTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    PantallaCalibracion()
+                    PantallaCalibracion(servicioDao, ajustesRepositorio)
                 }
             }
         }
@@ -55,11 +66,15 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun PantallaCalibracion(){
+fun PantallaCalibracion( servicioDao: ServicioDao, ajustesRepositorio: AjustesRepositorio){
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var generando by remember { mutableStateOf(false) }
     var estado by remember { mutableStateOf("") }
+
+    val ajustes by ajustesRepositorio.ajustes.collectAsStateWithLifecycle(initialValue = AjustesTecnico())
+
+
 
     Column (
         modifier = Modifier
@@ -68,6 +83,9 @@ fun PantallaCalibracion(){
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ){
+
+        Text("Técnico: ${ajustes.nombre.ifBlank { "(sin configurar)" }}")
+
         Button(
             enabled = !generando,
             onClick = {
@@ -142,6 +160,35 @@ fun PantallaCalibracion(){
         ) {
             Text("Generar prueba")
         }
+
+        Button(
+            onClick = {
+                scope.launch {
+                    val servicio = ServicioEntity(
+                        numeroCaso = "INC000123456",
+                        empresa = "Compañía Ñandú S.A.S.",
+                        contacto = "María Fernanda Pérez",
+                        tipoServicio = TipoServicio.PREVENTIVO
+                    )
+                    val id = servicioDao.insertar(servicio)
+                    estado = "Servicio guardado con id $id"
+                }
+            }
+        ) {
+            Text("Crear servicio de prueba")
+        }
+
+        Button(
+            onClick = {
+                scope.launch {
+                    ajustesRepositorio.guardarNombre("Carlos Mario")
+                    estado = "Nombre guardado"
+                }
+            }
+        ) {
+            Text("Guardar nombre técnico")
+        }
+
         Spacer(Modifier.height(16.dp))
         Text(estado)
     }
