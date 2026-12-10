@@ -38,6 +38,7 @@ import com.gesnnova.serviciotecnico.pdf.GeneradorReporte
 import com.gesnnova.serviciotecnico.pdf.TipoServicio
 import com.gesnnova.serviciotecnico.pdf.coordenadas.VerificadorCajas
 import com.gesnnova.serviciotecnico.pdf.datosDePrueba
+import com.gesnnova.serviciotecnico.ui.navegacion.ServitecNavHost
 import com.gesnnova.serviciotecnico.ui.theme.ServiciotecnicoTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -49,16 +50,13 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    @Inject lateinit var servicioDao: ServicioDao
-    @Inject lateinit var ajustesRepositorio: AjustesRepositorio
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             ServiciotecnicoTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    PantallaCalibracion(servicioDao, ajustesRepositorio)
+                    ServitecNavHost()
                 }
             }
         }
@@ -66,15 +64,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun PantallaCalibracion( servicioDao: ServicioDao, ajustesRepositorio: AjustesRepositorio){
+fun PantallaCalibracion(onVolver: () -> Unit){
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var generando by remember { mutableStateOf(false) }
     var estado by remember { mutableStateOf("") }
-
-    val ajustes by ajustesRepositorio.ajustes.collectAsStateWithLifecycle(initialValue = AjustesTecnico())
-
-
 
     Column (
         modifier = Modifier
@@ -83,8 +77,6 @@ fun PantallaCalibracion( servicioDao: ServicioDao, ajustesRepositorio: AjustesRe
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ){
-
-        Text("Técnico: ${ajustes.nombre.ifBlank { "(sin configurar)" }}")
 
         Button(
             enabled = !generando,
@@ -162,31 +154,9 @@ fun PantallaCalibracion( servicioDao: ServicioDao, ajustesRepositorio: AjustesRe
         }
 
         Button(
-            onClick = {
-                scope.launch {
-                    val servicio = ServicioEntity(
-                        numeroCaso = "INC000123456",
-                        empresa = "Compañía Ñandú S.A.S.",
-                        contacto = "María Fernanda Pérez",
-                        tipoServicio = TipoServicio.PREVENTIVO
-                    )
-                    val id = servicioDao.insertar(servicio)
-                    estado = "Servicio guardado con id $id"
-                }
-            }
+            onClick = { onVolver() }
         ) {
-            Text("Crear servicio de prueba")
-        }
-
-        Button(
-            onClick = {
-                scope.launch {
-                    ajustesRepositorio.guardarNombre("Carlos Mario")
-                    estado = "Nombre guardado"
-                }
-            }
-        ) {
-            Text("Guardar nombre técnico")
+            Text("Volver")
         }
 
         Spacer(Modifier.height(16.dp))
