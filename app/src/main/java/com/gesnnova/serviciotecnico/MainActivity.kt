@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +39,8 @@ import com.gesnnova.serviciotecnico.pdf.GeneradorReporte
 import com.gesnnova.serviciotecnico.pdf.TipoServicio
 import com.gesnnova.serviciotecnico.pdf.coordenadas.VerificadorCajas
 import com.gesnnova.serviciotecnico.pdf.datosDePrueba
+import com.gesnnova.serviciotecnico.ui.ajustes.AjustesUiState
+import com.gesnnova.serviciotecnico.ui.ajustes.ContenidoAjustes
 import com.gesnnova.serviciotecnico.ui.navegacion.ServitecNavHost
 import com.gesnnova.serviciotecnico.ui.theme.ServiciotecnicoTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -175,5 +178,14 @@ fun abrirPdf(context: Context, archivo: File){
     }catch (e: ActivityNotFoundException){
         Toast.makeText(context, "No hay visor de PDF instalado", Toast.LENGTH_SHORT).show()
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun VistaPreviaAjustes() {
+    ContenidoAjustes(
+        estado = AjustesUiState(nombre = "Carlos Mario", cedula = "123456", cargando = false),
+        onNombreCambio = {}, onCedulaCambio = {}, onGuardar = {}, onVolver = {}
+    )
 }
 
