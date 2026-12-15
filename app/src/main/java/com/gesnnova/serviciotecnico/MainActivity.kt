@@ -29,14 +29,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.gesnnova.serviciotecnico.data.local.ServicioDao
-import com.gesnnova.serviciotecnico.data.local.ServicioEntity
-import com.gesnnova.serviciotecnico.data.repositorio.AjustesRepositorio
-import com.gesnnova.serviciotecnico.data.repositorio.AjustesTecnico
 import com.gesnnova.serviciotecnico.pdf.CalibrationGridGenerator
 import com.gesnnova.serviciotecnico.pdf.GeneradorReporte
-import com.gesnnova.serviciotecnico.pdf.TipoServicio
 import com.gesnnova.serviciotecnico.pdf.coordenadas.VerificadorCajas
 import com.gesnnova.serviciotecnico.pdf.datosDePrueba
 import com.gesnnova.serviciotecnico.ui.ajustes.AjustesUiState
@@ -48,7 +42,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {

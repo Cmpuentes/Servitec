@@ -1,6 +1,8 @@
 package com.gesnnova.serviciotecnico.pdf
 
 import android.content.Context
+import com.gesnnova.serviciotecnico.modelo.EstadoEquipo
+import com.gesnnova.serviciotecnico.modelo.TipoEquipo
 import com.gesnnova.serviciotecnico.pdf.coordenadas.CamposAsistencia
 import com.gesnnova.serviciotecnico.pdf.coordenadas.CamposInventario
 import com.tom_roush.pdfbox.pdmodel.PDDocument

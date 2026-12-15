@@ -10,11 +10,22 @@ import com.gesnnova.serviciotecnico.PantallaCalibracion
 import com.gesnnova.serviciotecnico.ui.ajustes.PantallaAjustes
 import com.gesnnova.serviciotecnico.ui.historial.PantallaHistorial
 import com.gesnnova.serviciotecnico.ui.servicio.PantallaServicio
+import com.gesnnova.serviciotecnico.ui.splash.PantallaSplash
 
 @Composable
 fun ServitecNavHost(navController: NavHostController = rememberNavController()) {
 
-    NavHost(navController = navController, startDestination = RutaHistorial) {
+    NavHost(navController = navController, startDestination = RutaSplash) {
+
+        composable<RutaSplash> {
+            PantallaSplash(
+                onTerminar = {
+                    navController.navigate(RutaHistorial) {
+                        popUpTo<RutaSplash> { inclusive = true }
+                    }
+                }
+            )
+        }
 
         composable<RutaHistorial> {
             PantallaHistorial(
@@ -28,7 +39,6 @@ fun ServitecNavHost(navController: NavHostController = rememberNavController()) 
         composable<RutaServicio> { entrada ->
             val ruta: RutaServicio = entrada.toRoute()
             PantallaServicio(
-                id = ruta.id,
                 onVolver = { navController.popBackStack() }
             )
         }

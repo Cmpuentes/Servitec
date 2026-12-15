@@ -4,7 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
-@Database(entities = [ServicioEntity::class], version = 1, exportSchema = false)
+@Database(entities = [ServicioEntity::class], version = 2, exportSchema = false)
 @TypeConverters(Convertidores::class)
 abstract class ServitecDatabase: RoomDatabase() {
     abstract fun servicioDao(): ServicioDao

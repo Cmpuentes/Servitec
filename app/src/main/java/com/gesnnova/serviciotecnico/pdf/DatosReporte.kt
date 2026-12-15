@@ -1,6 +1,9 @@
 package com.gesnnova.serviciotecnico.pdf
 
 import android.content.Context
+import com.gesnnova.serviciotecnico.modelo.EstadoEquipo
+import com.gesnnova.serviciotecnico.modelo.TipoEquipo
+import com.gesnnova.serviciotecnico.modelo.TipoServicio
 import java.io.File
 import java.time.Duration
 import java.time.LocalDate
@@ -29,19 +32,6 @@ data class DatosReporte(
     val fotos: List<FotoReporte> = emptyList()
 )
 
-// ---------------------------------------------------------------------
-//  Opciones fijas
-// ---------------------------------------------------------------------
-
-// Cada opción guarda el texto que se imprime en el formato.
-enum class TipoServicio(val texto: String) {
-    PREVENTIVO("Mantenimiento preventivo"),
-    CORRECTIVO("Mantenimiento correctivo")
-}
-
-enum class TipoEquipo { PORTATIL, PC }
-
-enum class EstadoEquipo { OPERABLE, NO_OPERABLE }
 
 // ---------------------------------------------------------------------
 //  Secciones
