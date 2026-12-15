@@ -59,6 +59,7 @@ import com.gesnnova.serviciotecnico.data.local.ServicioEntity
 import com.gesnnova.serviciotecnico.modelo.TipoServicio
 import com.gesnnova.serviciotecnico.ui.componentes.CampoTexto
 import com.gesnnova.serviciotecnico.ui.componentes.SelectorSegmentado
+import com.gesnnova.serviciotecnico.ui.componentes.TarjetaSeccion
 import com.gesnnova.serviciotecnico.ui.componentes.aLocalDateUtc
 import com.gesnnova.serviciotecnico.ui.componentes.aMilisUtc
 import com.gesnnova.serviciotecnico.ui.servicio.Actualizar
@@ -80,7 +81,7 @@ fun PasoGenerales(servicio: ServicioEntity, onActualizar: Actualizar){
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ){
         // --- SECCIÓN: INFORMACIÓN DEL CASO ---
-        SeccionCard(titulo = "Información del Caso", icono = Icons.Default.Assignment) {
+        TarjetaSeccion(titulo = "Información del Caso", icono = Icons.Default.Assignment) {
             CampoTexto(
                 valor = servicio.numeroCaso,
                 onCambio = { nuevo -> onActualizar { it.copy(numeroCaso = nuevo) } },
@@ -105,7 +106,7 @@ fun PasoGenerales(servicio: ServicioEntity, onActualizar: Actualizar){
         }
 
         // --- SECCIÓN: DATOS DEL CLIENTE ---
-        SeccionCard(titulo = "Datos del Cliente", icono = Icons.Default.Business) {
+        TarjetaSeccion(titulo = "Datos del Cliente", icono = Icons.Default.Business) {
             CampoTexto(
                 valor = servicio.empresa,
                 onCambio = { nuevo -> onActualizar { it.copy(empresa = nuevo) } },
@@ -161,7 +162,7 @@ fun PasoGenerales(servicio: ServicioEntity, onActualizar: Actualizar){
         }
 
         // --- SECCIÓN: TIEMPOS Y REGISTRO ---
-        SeccionCard(titulo = "Tiempos", icono = Icons.Default.Schedule) {
+        TarjetaSeccion(titulo = "Tiempos", icono = Icons.Default.Schedule) {
             OutlinedTextField(
                 value = servicio.fecha.format(formatoFecha),
                 onValueChange = {},
@@ -257,25 +258,6 @@ fun PasoGenerales(servicio: ServicioEntity, onActualizar: Actualizar){
                 TextButton(onClick = { mostrarReloj = false }) { Text("Cancelar", color = Color.Gray) }
             },
             text = { TimePicker(state = estadoHora) }
-        )
-    }
-}
-
-@Composable
-fun SeccionCard(titulo: String, icono: ImageVector, contenido: @Composable ColumnScope.() -> Unit) {
-    val colorScheme = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
-            Icon(icono, contentDescription = null, tint = colorScheme.primary, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(text = titulo, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = colorScheme.primary)
-        }
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-            shape = RoundedCornerShape(16.dp),
-            content = { Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = contenido) }
         )
     }
 }
