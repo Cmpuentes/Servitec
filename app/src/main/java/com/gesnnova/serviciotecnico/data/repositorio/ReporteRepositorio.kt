@@ -1,0 +1,27 @@
+package com.gesnnova.serviciotecnico.data.repositorio
+
+import android.content.Context
+import com.gesnnova.serviciotecnico.data.local.ServicioEntity
+import com.gesnnova.serviciotecnico.pdf.GeneradorReporte
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import java.io.File
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Une el servicio, los datos del técnico y el generador del PDF.
+ * El ViewModel solo pide "genera el reporte de este servicio".
+ */
+@Singleton
+class ReporteRepositorio @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val ajustesRepositorio: AjustesRepositorio
+) {
+    suspend fun generar(servicio: ServicioEntity): File = withContext(Dispatchers.IO) {
+        val tecnico = ajustesRepositorio.ajustes.first()
+        GeneradorReporte.generar(context, servicio.aDatosReporte(tecnico))
+    }
+}

@@ -1,7 +1,9 @@
 package com.gesnnova.serviciotecnico.ui.componentes
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
@@ -16,18 +18,21 @@ fun CampoTexto(
     modifier: Modifier = Modifier,
     teclado: KeyboardType = KeyboardType.Text,
     mayusculas: KeyboardCapitalization = KeyboardCapitalization.None,
-    unaLinea: Boolean = true
-    ){
+    unaLinea: Boolean = true,
+    minLineas: Int = 1
+) {
     OutlinedTextField(
         value = valor,
         onValueChange = onCambio,
-        label = { androidx.compose.material3.Text(etiqueta) },
-        modifier = modifier,
+        label = { Text(etiqueta) },
+        modifier = modifier.fillMaxWidth(),
         keyboardOptions = KeyboardOptions.Default.copy(
             capitalization = mayusculas,
             keyboardType = teclado,
-            imeAction = ImeAction.Next
+            // Una línea: "Siguiente" salta de campo. Varias líneas: Enter hace salto de línea.
+            imeAction = if (unaLinea) ImeAction.Next else ImeAction.Default
         ),
-        singleLine = unaLinea
+        singleLine = unaLinea,
+        minLines = minLineas
     )
 }

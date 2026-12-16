@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.gesnnova.serviciotecnico.data.local.ServicioEntity
+import com.gesnnova.serviciotecnico.data.repositorio.ReporteRepositorio
 import com.gesnnova.serviciotecnico.data.repositorio.ServicioRepositorio
 import com.gesnnova.serviciotecnico.ui.navegacion.RutaServicio
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,7 +22,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ServicioViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val servicioRepositorio: ServicioRepositorio
+    private val servicioRepositorio: ServicioRepositorio,
+    private val reporteRepositorio: ReporteRepositorio
     ): ViewModel() {
 
     private val id: Long = savedStateHandle.toRoute<RutaServicio>().id
@@ -88,5 +90,26 @@ class ServicioViewModel @Inject constructor(
     fun irAPaso(paso: PasoServicio) {
         _estado.update { it.copy(pasoActual = paso) }
     }
-}
 
+    fun generarPdf() {
+        val servicio = _estado.value.servicio ?: return
+        if (_estado.value.generandoPdf) return   // evita generar dos veces con un doble toque
+
+        _estado.update { it.copy(generandoPdf = true) }
+        viewModelScope.launch {
+            // runCatching atrapa cualquier error para mostrarlo en vez de cerrar la app
+            val resultado = runCatching { reporteRepositorio.generar(servicio) }
+            _estado.update {
+                it.copy(
+                    generandoPdf = false,
+                    pdfListo = resultado.getOrNull(),
+                    mensaje = resultado.exceptionOrNull()?.let { e -> "No se pudo generar el PDF: ${e.message}" }
+                )
+            }
+        }
+    }
+
+    // La pantalla avisa que ya abrió el PDF o mostró el mensaje, para no repetirlo
+    fun pdfAbierto() = _estado.update { it.copy(pdfListo = null) }
+    fun mensajeMostrado() = _estado.update { it.copy(mensaje = null) }
+}

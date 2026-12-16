@@ -29,7 +29,7 @@ object GeneradorReporte {
 
     fun generar(context: Context, datos: DatosReporte): File{
 
-        val casoSeguro = datos.numeroCaso.replace(Regex("[^A-Za-z0-9_-]"), "_")
+        val casoSeguro = datos.numeroCaso.replace(Regex("[^A-Za-z0-9_-]"), "_").ifBlank { "sin_caso" }
         val salida = File(context.filesDir, "reportes/Reporte_${casoSeguro}_${datos.tiempos.fecha}.pdf")
         salida.parentFile?.mkdirs()
 
@@ -123,7 +123,7 @@ object GeneradorReporte {
 
         //Datos ténico
         escribirTexto(cs, c.nombreTecnico, datos.tecnico.nombre, fuente)
-        escribirTexto(cs, c.motivoAsistencia, datos.tipoServicio.texto, fuente)
+        escribirTexto(cs, c.motivoAsistencia, datos.tipoServicio?.texto ?: "", fuente)
 
         //Texto multilinea con anexo
         if (!escribirTexto(cs, c.diagnostico, datos.trabajo.diagnostico, fuente)){

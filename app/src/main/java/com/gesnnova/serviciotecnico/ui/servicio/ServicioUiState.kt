@@ -1,6 +1,7 @@
 package com.gesnnova.serviciotecnico.ui.servicio
 
 import com.gesnnova.serviciotecnico.data.local.ServicioEntity
+import java.io.File
 
 typealias Actualizar = ((ServicioEntity) -> ServicioEntity) -> Unit
 
@@ -17,4 +18,7 @@ data class ServicioUiState(
     val cargando: Boolean = true,
     val noEncontrado: Boolean = false,
     val pasoActual: PasoServicio = PasoServicio.GENERALES,
+    val generandoPdf: Boolean = false,
+    val pdfListo: File? = null,      // PDF recién generado, pendiente de abrir
+    val mensaje: String? = null      // Aviso para mostrar una vez (por ejemplo, un error)
 )

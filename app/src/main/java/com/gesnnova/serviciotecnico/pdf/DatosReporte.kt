@@ -18,7 +18,7 @@ import java.time.LocalTime
 
 data class DatosReporte(
     val numeroCaso: String,                 // Referencia asistencia = No. Ticket
-    val tipoServicio: TipoServicio,         // V. Motivo de la asistencia
+    val tipoServicio: TipoServicio?,        // V. Motivo de la asistencia (null = sin elegir)
     val cliente: Cliente,
     val tiempos: TiemposServicio,
     val equipo: Equipo,

@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,6 +30,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -38,7 +41,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gesnnova.serviciotecnico.abrirPdf
 import com.gesnnova.serviciotecnico.ui.servicio.pasos.PasoCierre
 import com.gesnnova.serviciotecnico.ui.servicio.pasos.PasoEquipo
 import com.gesnnova.serviciotecnico.ui.servicio.pasos.PasoGenerales
@@ -60,13 +67,33 @@ fun PantallaServicio(
 ) {
 
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbar = remember { SnackbarHostState() }
+
+    // Cuando el PDF está listo, se abre una sola vez y se avisa al ViewModel
+    LaunchedEffect(estado.pdfListo) {
+        estado.pdfListo?.let { archivo ->
+            abrirPdf(context, archivo)
+            viewModel.pdfAbierto()
+        }
+    }
+
+    // Los mensajes (por ejemplo, un error) se muestran una sola vez en un Snackbar
+    LaunchedEffect(estado.mensaje) {
+        estado.mensaje?.let { texto ->
+            snackbar.showSnackbar(texto)
+            viewModel.mensajeMostrado()
+        }
+    }
 
     ContenidoServicio(
         estado = estado,
+        snackbar = snackbar,
         onActualizar = viewModel::actualizar,
         onIrAPaso = viewModel::irAPaso,
         onSiguiente = viewModel::siguientePaso,
         onAnterior = viewModel::anteriorPaso,
+        onGenerarPdf = viewModel::generarPdf,
         onVolver = onVolver
     )
 
@@ -76,10 +103,12 @@ fun PantallaServicio(
 @Composable
 fun ContenidoServicio(
     estado: ServicioUiState,
+    snackbar: SnackbarHostState,
     onActualizar: Actualizar,
     onIrAPaso: (PasoServicio) -> Unit,
     onSiguiente: () -> Unit,
     onAnterior: () -> Unit,
+    onGenerarPdf: () -> Unit,
     onVolver: () -> Unit
 ) {
     val servicio = estado.servicio
@@ -102,13 +131,32 @@ fun ContenidoServicio(
                         )
                     }
                 },
+                actions = {
+                    if (servicio != null) {
+                        if (estado.generandoPdf) {
+                            CircularProgressIndicator(
+                                modifier = Modifier
+                                    .padding(horizontal = 12.dp)
+                                    .size(24.dp),
+                                strokeWidth = 2.dp,
+                                color = colorScheme.primary
+                            )
+                        } else {
+                            IconButton(onClick = onGenerarPdf) {
+                                Icon(Icons.Default.PictureAsPdf, contentDescription = "Generar PDF")
+                            }
+                        }
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = colorScheme.surface,
                     titleContentColor = colorScheme.primary,
-                    navigationIconContentColor = colorScheme.primary
+                    navigationIconContentColor = colorScheme.primary,
+                    actionIconContentColor = colorScheme.primary
                 )
             )
         },
+        snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (servicio != null) {
                 // Usamos un Surface para elevar la barra inferior y separarla del contenido
