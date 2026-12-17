@@ -1,6 +1,8 @@
 package com.gesnnova.serviciotecnico.data.repositorio
 
+import com.gesnnova.serviciotecnico.data.local.FirmaEntity
 import com.gesnnova.serviciotecnico.data.local.ServicioEntity
+import com.gesnnova.serviciotecnico.modelo.TipoFirma
 import com.gesnnova.serviciotecnico.pdf.CondicionesGenerales
 import com.gesnnova.serviciotecnico.pdf.Calificaciones
 import com.gesnnova.serviciotecnico.pdf.Checklist
@@ -20,11 +22,16 @@ import java.io.File
  * que necesita el generador del PDF (forma agrupada por secciones).
  * Cada campo va a su gemelo: los nombres coinciden a propósito.
  */
-fun ServicioEntity.aDatosReporte(tecnico: AjustesTecnico): DatosReporte {
+fun ServicioEntity.aDatosReporte(
+    tecnico: AjustesTecnico,
+    firmas: Map<TipoFirma, FirmaEntity> = emptyMap()
+): DatosReporte {
 
-    // Mientras no existan las firmas (fase 4), cada firma del cliente lleva
-    // el nombre y la cédula del contacto, sin imagen.
-    val firmaPendiente = FirmaCliente(archivo = null, nombre = contacto, cedula = cedulaContacto)
+    // Cada firma con su imagen y su firmante. Si falta, sale sin imagen
+    // y con el nombre y la cédula del contacto.
+    fun firma(tipo: TipoFirma): FirmaCliente =
+        firmas[tipo]?.let { FirmaCliente(archivo = File(it.ruta), nombre = it.nombre, cedula = it.cedula) }
+            ?: FirmaCliente(archivo = null, nombre = contacto, cedula = cedulaContacto)
 
     return DatosReporte(
         numeroCaso = numeroCaso,
@@ -103,10 +110,10 @@ fun ServicioEntity.aDatosReporte(tecnico: AjustesTecnico): DatosReporte {
             estadoEquipo = estadoEquipo
         ),
         firmas = FirmasCliente(
-            backup = firmaPendiente,
-            prestamo = firmaPendiente,
-            aceptacion = firmaPendiente,
-            inventario = firmaPendiente
+            backup = firma(TipoFirma.BACKUP),
+            prestamo = firma(TipoFirma.PRESTAMO),
+            aceptacion = firma(TipoFirma.ACEPTACION),
+            inventario = firma(TipoFirma.INVENTARIO)
         ),
         fotos = emptyList()   // Fase 5
     )

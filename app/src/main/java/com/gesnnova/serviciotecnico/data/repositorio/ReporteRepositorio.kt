@@ -12,16 +12,18 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Une el servicio, los datos del técnico y el generador del PDF.
+ * Une el servicio, sus firmas, los datos del técnico y el generador del PDF.
  * El ViewModel solo pide "genera el reporte de este servicio".
  */
 @Singleton
 class ReporteRepositorio @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val ajustesRepositorio: AjustesRepositorio
+    private val ajustesRepositorio: AjustesRepositorio,
+    private val firmaRepositorio: FirmaRepositorio
 ) {
     suspend fun generar(servicio: ServicioEntity): File = withContext(Dispatchers.IO) {
         val tecnico = ajustesRepositorio.ajustes.first()
-        GeneradorReporte.generar(context, servicio.aDatosReporte(tecnico))
+        val firmas = firmaRepositorio.obtener(servicio.id)
+        GeneradorReporte.generar(context, servicio.aDatosReporte(tecnico, firmas))
     }
 }

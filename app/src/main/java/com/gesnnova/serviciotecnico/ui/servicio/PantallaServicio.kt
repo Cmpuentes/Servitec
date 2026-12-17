@@ -94,6 +94,12 @@ fun PantallaServicio(
         onSiguiente = viewModel::siguientePaso,
         onAnterior = viewModel::anteriorPaso,
         onGenerarPdf = viewModel::generarPdf,
+        firmas = AccionesFirma(
+            firmas = estado.firmas,
+            onFirmar = viewModel::guardarFirma,
+            onFirmante = viewModel::actualizarFirmante,
+            onBorrar = viewModel::borrarFirma
+        ),
         onVolver = onVolver
     )
 
@@ -109,6 +115,7 @@ fun ContenidoServicio(
     onSiguiente: () -> Unit,
     onAnterior: () -> Unit,
     onGenerarPdf: () -> Unit,
+    firmas: AccionesFirma,
     onVolver: () -> Unit
 ) {
     val servicio = estado.servicio
@@ -271,9 +278,9 @@ fun ContenidoServicio(
                             when (estado.pasoActual) {
                                 PasoServicio.GENERALES -> PasoGenerales(servicio, onActualizar)
                                 PasoServicio.EQUIPO -> PasoEquipo(servicio, onActualizar)
-                                PasoServicio.PREVISITA -> PasoPrevisita(servicio, onActualizar)
+                                PasoServicio.PREVISITA -> PasoPrevisita(servicio, onActualizar, firmas)
                                 PasoServicio.TRABAJO -> PasoTrabajo(servicio, onActualizar)
-                                PasoServicio.CIERRE -> PasoCierre(servicio, onActualizar)
+                                PasoServicio.CIERRE -> PasoCierre(servicio, onActualizar, firmas)
                             }
 
                             // Espacio extra al final para que el contenido no quede pegado a la barra inferior

@@ -7,13 +7,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.gesnnova.serviciotecnico.data.local.ServicioEntity
-import com.gesnnova.serviciotecnico.ui.componentes.EspacioFirma
+import com.gesnnova.serviciotecnico.modelo.TipoFirma
 import com.gesnnova.serviciotecnico.ui.componentes.PreguntaSiNo
 import com.gesnnova.serviciotecnico.ui.componentes.TarjetaSeccion
+import com.gesnnova.serviciotecnico.ui.servicio.AccionesFirma
 import com.gesnnova.serviciotecnico.ui.servicio.Actualizar
 
 @Composable
-fun PasoPrevisita(servicio: ServicioEntity, onActualizar: Actualizar){
+fun PasoPrevisita(servicio: ServicioEntity, onActualizar: Actualizar, firmas: AccionesFirma){
 
     Column (
         modifier = Modifier.fillMaxWidth(),
@@ -57,8 +58,11 @@ fun PasoPrevisita(servicio: ServicioEntity, onActualizar: Actualizar){
                 valor = servicio.confirmaBackup,
                 onCambio = { nuevo -> onActualizar { it.copy(confirmaBackup = nuevo) } }
             )
+            SeccionFirmaCliente(
+                titulo = "Firma del cliente (backup)",
+                tipo = TipoFirma.BACKUP,
+                acciones = firmas
+            )
         }
-
-        EspacioFirma(titulo = "Firma del cliente (backup)")
     }
 }

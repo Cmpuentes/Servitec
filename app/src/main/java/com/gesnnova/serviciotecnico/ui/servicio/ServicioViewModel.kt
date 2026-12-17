@@ -1,11 +1,15 @@
 package com.gesnnova.serviciotecnico.ui.servicio
 
+import android.graphics.Bitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.gesnnova.serviciotecnico.data.local.ServicioEntity
+import com.gesnnova.serviciotecnico.data.repositorio.FirmaRepositorio
 import com.gesnnova.serviciotecnico.data.repositorio.ReporteRepositorio
+import com.gesnnova.serviciotecnico.modelo.OrigenFirma
+import com.gesnnova.serviciotecnico.modelo.TipoFirma
 import com.gesnnova.serviciotecnico.data.repositorio.ServicioRepositorio
 import com.gesnnova.serviciotecnico.ui.navegacion.RutaServicio
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,7 +27,8 @@ import javax.inject.Inject
 class ServicioViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val servicioRepositorio: ServicioRepositorio,
-    private val reporteRepositorio: ReporteRepositorio
+    private val reporteRepositorio: ReporteRepositorio,
+    private val firmaRepositorio: FirmaRepositorio
     ): ViewModel() {
 
     private val id: Long = savedStateHandle.toRoute<RutaServicio>().id
@@ -50,6 +55,13 @@ class ServicioViewModel @Inject constructor(
                         cargando = false
                     )
                 }
+            }
+        }
+
+        // Las firmas sí se observan siempre: al firmar o borrar, la pantalla se actualiza sola
+        viewModelScope.launch {
+            firmaRepositorio.observar(id).collect { firmas ->
+                _estado.update { it.copy(firmas = firmas) }
             }
         }
     }
@@ -108,6 +120,26 @@ class ServicioViewModel @Inject constructor(
             }
         }
     }
+
+    // ---------------- Firmas del cliente ----------------
+
+    fun guardarFirma(tipo: TipoFirma, imagen: Bitmap, origen: OrigenFirma) {
+        val servicio = _estado.value.servicio ?: return
+        // El firmante arranca con los datos del contacto
+        firmaRepositorio.guardar(
+            servicioId = id,
+            tipo = tipo,
+            imagen = imagen,
+            origen = origen,
+            nombre = servicio.contacto,
+            cedula = servicio.cedulaContacto
+        )
+    }
+
+    fun actualizarFirmante(tipo: TipoFirma, nombre: String, cedula: String) =
+        firmaRepositorio.actualizarFirmante(id, tipo, nombre.trim(), cedula.trim())
+
+    fun borrarFirma(tipo: TipoFirma) = firmaRepositorio.borrar(id, tipo)
 
     // La pantalla avisa que ya abrió el PDF o mostró el mensaje, para no repetirlo
     fun pdfAbierto() = _estado.update { it.copy(pdfListo = null) }

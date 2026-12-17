@@ -4,6 +4,7 @@ data class AjustesUiState(
     val nombre: String = "",
     val cedula: String = "",
     val tieneFirma: Boolean = false,
+    val rutaFirma: String? = null,
     val cargando: Boolean = false,
     val guardado: Boolean = false
 ){

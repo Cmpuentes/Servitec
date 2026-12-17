@@ -1,5 +1,6 @@
 package com.gesnnova.serviciotecnico.ui.ajustes
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gesnnova.serviciotecnico.modelo.OrigenFirma
+import com.gesnnova.serviciotecnico.ui.componentes.firma.CampoFirma
 
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +61,8 @@ fun PantallaAjustes(
         onNombreCambio = viewModel::onNombreCambio,
         onCedulaCambio = viewModel::onCedulaCambio,
         onGuardar = viewModel::guardar,
+        onFirmar = viewModel::guardarFirma,
+        onBorrarFirma = viewModel::borrarFirma,
         onVolver = onVolver
     )
 }
@@ -69,7 +74,9 @@ fun ContenidoAjustes(
     onNombreCambio: (String) -> Unit,
     onCedulaCambio: (String) -> Unit,
     onGuardar: () -> Unit,
-    onVolver: () -> Unit
+    onVolver: () -> Unit,
+    onFirmar: (Bitmap, OrigenFirma) -> Unit = { _, _ -> },
+    onBorrarFirma: () -> Unit = {}
 ) {
     val colorScheme = MaterialTheme.colorScheme
 
@@ -140,23 +147,13 @@ fun ContenidoAjustes(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
 
-                    // Estado de la firma con un diseño más visual
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(top = 8.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (estado.tieneFirma) Icons.Default.CheckCircle else Icons.Default.Pending,
-                            contentDescription = null,
-                            tint = if (estado.tieneFirma) Color(0xFF4CAF50) else Color(0xFFF44336)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = if (estado.tieneFirma) "Firma configurada" else "Firma pendiente",
-                            color = Color.Gray,
-                            fontSize = 14.sp
-                        )
-                    }
+                    // Tu firma: se guarda al aceptar, sin necesidad de tocar "Guardar cambios"
+                    CampoFirma(
+                        titulo = "Tu firma",
+                        ruta = estado.rutaFirma,
+                        onFirmar = onFirmar,
+                        onBorrar = onBorrarFirma
+                    )
                 }
             }
 

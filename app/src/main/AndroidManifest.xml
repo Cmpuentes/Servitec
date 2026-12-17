@@ -25,6 +25,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Pantalla de recorte de la librería Android Image Cropper (firma desde foto o galería).
+             Necesita un tema AppCompat con barra superior, donde aparece el botón de recortar. -->
+        <activity
+            android:name="com.canhub.cropper.CropImageActivity"
+            android:theme="@style/Base.Theme.AppCompat" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

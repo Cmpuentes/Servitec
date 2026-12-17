@@ -2,6 +2,7 @@ package com.gesnnova.serviciotecnico.di
 
 import android.content.Context
 import androidx.room.Room
+import com.gesnnova.serviciotecnico.data.local.FirmaDao
 import com.gesnnova.serviciotecnico.data.local.ServicioDao
 import com.gesnnova.serviciotecnico.data.local.ServitecDatabase
 import dagger.Module
@@ -29,5 +30,8 @@ object DatabaseModule{
     fun proveerServicioDao(db: ServitecDatabase): ServicioDao{
         return db.servicioDao()
     }
+
+    @Provides
+    fun proveerFirmaDao(db: ServitecDatabase): FirmaDao = db.firmaDao()
 
 }

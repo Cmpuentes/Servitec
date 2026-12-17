@@ -29,17 +29,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.gesnnova.serviciotecnico.data.local.ServicioEntity
 import com.gesnnova.serviciotecnico.modelo.EstadoEquipo
+import com.gesnnova.serviciotecnico.modelo.TipoFirma
 import com.gesnnova.serviciotecnico.pdf.TiemposServicio
 import com.gesnnova.serviciotecnico.ui.componentes.DialogoHora
-import com.gesnnova.serviciotecnico.ui.componentes.EspacioFirma
 import com.gesnnova.serviciotecnico.ui.componentes.PreguntaSiNo
 import com.gesnnova.serviciotecnico.ui.componentes.SelectorSegmentado
 import com.gesnnova.serviciotecnico.ui.componentes.TarjetaSeccion
+import com.gesnnova.serviciotecnico.ui.servicio.AccionesFirma
 import com.gesnnova.serviciotecnico.ui.servicio.Actualizar
 import java.time.LocalTime
 
 @Composable
-fun PasoCierre(servicio: ServicioEntity, onActualizar: Actualizar) {
+fun PasoCierre(servicio: ServicioEntity, onActualizar: Actualizar, firmas: AccionesFirma) {
 
     var mostrarReloj by rememberSaveable { mutableStateOf(false) }
 
@@ -52,7 +53,7 @@ fun PasoCierre(servicio: ServicioEntity, onActualizar: Actualizar) {
                 valor = servicio.equipoPrestamo,
                 onCambio = { valor -> onActualizar { it.copy(equipoPrestamo = valor) } }
             )
-            EspacioFirma(titulo = "Firma del cliente (préstamo)")
+            SeccionFirmaCliente("Firma del cliente (préstamo)", TipoFirma.PRESTAMO, firmas)
 
             PreguntaSiNo(
                 pregunta = "¿Confirma que el equipo queda funcional?",
@@ -91,7 +92,7 @@ fun PasoCierre(servicio: ServicioEntity, onActualizar: Actualizar) {
 
         // ---------- Aceptación del cliente (formato 1) ----------
         TarjetaSeccion(titulo = "Aceptación del cliente", icono = Icons.Default.AssignmentTurnedIn) {
-            EspacioFirma(titulo = "Firma de aceptación del cliente")
+            SeccionFirmaCliente("Firma de aceptación del cliente", TipoFirma.ACEPTACION, firmas)
         }
 
         // ---------- Inventario (formato 2) ----------
@@ -103,7 +104,7 @@ fun PasoCierre(servicio: ServicioEntity, onActualizar: Actualizar) {
                 texto = { if (it == EstadoEquipo.OPERABLE) "Operable" else "No operable" },
                 onSeleccion = { estado -> onActualizar { it.copy(estadoEquipo = estado) } }
             )
-            EspacioFirma(titulo = "Firma del cliente (inventario)")
+            SeccionFirmaCliente("Firma del cliente (inventario)", TipoFirma.INVENTARIO, firmas)
         }
 
         // ---------- Salida ----------
