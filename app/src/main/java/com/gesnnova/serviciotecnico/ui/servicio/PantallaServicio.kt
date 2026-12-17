@@ -54,8 +54,21 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gesnnova.serviciotecnico.abrirPdf
+import com.gesnnova.serviciotecnico.modelo.EstadoServicio
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.clickable
+import androidx.core.content.FileProvider
+import java.io.File
 import com.gesnnova.serviciotecnico.ui.servicio.pasos.PasoCierre
 import com.gesnnova.serviciotecnico.ui.servicio.pasos.PasoEquipo
+import com.gesnnova.serviciotecnico.ui.servicio.pasos.PasoFotos
 import com.gesnnova.serviciotecnico.ui.servicio.pasos.PasoGenerales
 import com.gesnnova.serviciotecnico.ui.servicio.pasos.PasoPrevisita
 import com.gesnnova.serviciotecnico.ui.servicio.pasos.PasoTrabajo
@@ -94,15 +107,119 @@ fun PantallaServicio(
         onSiguiente = viewModel::siguientePaso,
         onAnterior = viewModel::anteriorPaso,
         onGenerarPdf = viewModel::generarPdf,
+        onFinalizar = viewModel::finalizar,
         firmas = AccionesFirma(
             firmas = estado.firmas,
             onFirmar = viewModel::guardarFirma,
             onFirmante = viewModel::actualizarFirmante,
             onBorrar = viewModel::borrarFirma
         ),
+        fotos = AccionesFotos(
+            fotos = estado.fotos,
+            procesando = estado.procesandoFotos,
+            onAgregar = viewModel::agregarFotos,
+            onLeyenda = viewModel::actualizarLeyenda,
+            onMover = viewModel::moverFoto,
+            onEliminar = viewModel::eliminarFoto,
+            archivoParaCamara = viewModel::archivoParaCamara
+        ),
         onVolver = onVolver
     )
 
+    // ---------- Lo que falta para finalizar ----------
+    if (estado.mostrarFaltantes) {
+        DialogoFaltantes(
+            faltantes = estado.faltantes,
+            onIr = viewModel::irAFaltante,
+            onCerrar = viewModel::cerrarFaltantes
+        )
+    }
+
+    // ---------- Reporte final listo ----------
+    estado.reporteFinal?.let { archivo ->
+        AlertDialog(
+            onDismissRequest = viewModel::reporteFinalMostrado,
+            icon = { Icon(Icons.Default.CheckCircle, contentDescription = null) },
+            title = { Text("Servicio finalizado") },
+            text = { Text("El reporte quedó guardado como ${archivo.name}.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    compartirPdf(context, archivo)
+                    viewModel.reporteFinalMostrado()
+                }) {
+                    Icon(Icons.Default.Share, contentDescription = null)
+                    Text("  Compartir")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    abrirPdf(context, archivo)
+                    viewModel.reporteFinalMostrado()
+                }) { Text("Abrir") }
+            }
+        )
+    }
+}
+
+/** Lista lo que falta; cada elemento lleva al paso donde se corrige. */
+@Composable
+private fun DialogoFaltantes(
+    faltantes: List<Faltante>,
+    onIr: (PasoServicio) -> Unit,
+    onCerrar: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onCerrar,
+        title = { Text("Falta completar") },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    "Toca un elemento para ir al paso donde se corrige.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                faltantes.forEach { faltante ->
+                    val paso = faltante.paso
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(if (paso != null) Modifier.clickable { onIr(paso) } else Modifier)
+                            .padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(faltante.texto, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                text = paso?.titulo ?: "Ajustes",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        if (paso != null) Icon(Icons.Default.ChevronRight, contentDescription = null)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onCerrar) { Text("Entendido") } }
+    )
+}
+
+/** Abre el menú de Android para enviar el PDF (WhatsApp, correo, Drive…). */
+fun compartirPdf(context: Context, archivo: File) {
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", archivo)
+    val intent = Intent(Intent.ACTION_SEND)
+        .setType("application/pdf")
+        .putExtra(Intent.EXTRA_STREAM, uri)
+        .putExtra(Intent.EXTRA_SUBJECT, archivo.nameWithoutExtension)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    try {
+        context.startActivity(Intent.createChooser(intent, "Compartir reporte"))
+    } catch (e: ActivityNotFoundException) {
+        android.widget.Toast.makeText(context, "No hay apps para compartir", android.widget.Toast.LENGTH_SHORT).show()
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -115,7 +232,9 @@ fun ContenidoServicio(
     onSiguiente: () -> Unit,
     onAnterior: () -> Unit,
     onGenerarPdf: () -> Unit,
+    onFinalizar: () -> Unit,
     firmas: AccionesFirma,
+    fotos: AccionesFotos,
     onVolver: () -> Unit
 ) {
     val servicio = estado.servicio
@@ -150,7 +269,7 @@ fun ContenidoServicio(
                             )
                         } else {
                             IconButton(onClick = onGenerarPdf) {
-                                Icon(Icons.Default.PictureAsPdf, contentDescription = "Generar PDF")
+                                Icon(Icons.Default.PictureAsPdf, contentDescription = "Vista previa (borrador)")
                             }
                         }
                     }
@@ -192,16 +311,26 @@ fun ContenidoServicio(
                             Text("Anterior", fontWeight = FontWeight.Bold)
                         }
 
+                        // En el último paso, "Siguiente" se convierte en "Finalizar"
+                        val esUltimo = estado.pasoActual == PasoServicio.entries.last()
                         Button(
-                            onClick = onSiguiente,
-                            enabled = estado.pasoActual != PasoServicio.entries.last(),
+                            onClick = if (esUltimo) onFinalizar else onSiguiente,
+                            enabled = !estado.finalizando,
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = colorScheme.primary)
                         ) {
-                            Text("Siguiente", fontWeight = FontWeight.Bold)
+                            when {
+                                estado.finalizando -> CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                    color = colorScheme.onPrimary
+                                )
+                                esUltimo -> Text("Finalizar", fontWeight = FontWeight.Bold)
+                                else -> Text("Siguiente", fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
@@ -235,6 +364,17 @@ fun ContenidoServicio(
 
                 else -> {
                     Column(modifier = Modifier.fillMaxSize()) {
+                        // Aviso cuando el servicio ya fue finalizado
+                        if (servicio.estado == EstadoServicio.FINALIZADO) {
+                            Surface(color = colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = "Servicio finalizado. Si lo modificas, deberás finalizarlo de nuevo.",
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colorScheme.onPrimaryContainer
+                                )
+                            }
+                        }
                         // Estilización de las pestañas
                         ScrollableTabRow(
                             selectedTabIndex = estado.pasoActual.ordinal,
@@ -280,6 +420,7 @@ fun ContenidoServicio(
                                 PasoServicio.EQUIPO -> PasoEquipo(servicio, onActualizar)
                                 PasoServicio.PREVISITA -> PasoPrevisita(servicio, onActualizar, firmas)
                                 PasoServicio.TRABAJO -> PasoTrabajo(servicio, onActualizar)
+                                PasoServicio.FOTOS -> PasoFotos(fotos)
                                 PasoServicio.CIERRE -> PasoCierre(servicio, onActualizar, firmas)
                             }
 

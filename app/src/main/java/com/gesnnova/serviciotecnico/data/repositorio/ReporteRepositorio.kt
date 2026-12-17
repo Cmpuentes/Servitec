@@ -19,11 +19,19 @@ import javax.inject.Singleton
 class ReporteRepositorio @Inject constructor(
     @ApplicationContext private val context: Context,
     private val ajustesRepositorio: AjustesRepositorio,
-    private val firmaRepositorio: FirmaRepositorio
+    private val firmaRepositorio: FirmaRepositorio,
+    private val fotoRepositorio: FotoRepositorio
 ) {
-    suspend fun generar(servicio: ServicioEntity): File = withContext(Dispatchers.IO) {
+    /** borrador = true: vista previa con marca de agua. false: reporte final. */
+    suspend fun generar(servicio: ServicioEntity, borrador: Boolean): File = withContext(Dispatchers.IO) {
         val tecnico = ajustesRepositorio.ajustes.first()
         val firmas = firmaRepositorio.obtener(servicio.id)
-        GeneradorReporte.generar(context, servicio.aDatosReporte(tecnico, firmas))
+        val fotos = fotoRepositorio.obtener(servicio.id)
+        GeneradorReporte.generar(
+            context = context,
+            datos = servicio.aDatosReporte(tecnico, firmas, fotos),
+            borrador = borrador,
+            nombreBorrador = "Borrador_${servicio.id}"
+        )
     }
 }

@@ -1,5 +1,6 @@
 package com.gesnnova.serviciotecnico.ui.historial
 
+import com.gesnnova.serviciotecnico.data.local.ServicioEntity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,7 +47,8 @@ fun PantallaHistorial(
         onNuevoServicio = {viewModel.crearServicio(onCreado = onAbrirServicio)},
         onAbrirServicio = onAbrirServicio,
         onAbrirAjustes = onAbrirAjustes,
-        onAbrirCalibracion = onAbrirCalibracion
+        onAbrirCalibracion = onAbrirCalibracion,
+        onEliminarServicio = viewModel::eliminarServicio
     )
 }
 
@@ -57,7 +59,8 @@ fun ContenidoHistorial(
     onNuevoServicio: () -> Unit,
     onAbrirServicio: (Long) -> Unit,
     onAbrirAjustes: () -> Unit,
-    onAbrirCalibracion: () -> Unit
+    onAbrirCalibracion: () -> Unit,
+    onEliminarServicio: (ServicioEntity) -> Unit = {}
 ){
     val colorScheme = MaterialTheme.colorScheme
 
@@ -130,7 +133,8 @@ fun ContenidoHistorial(
                         items(estado.servicios, key = { it.id }) { servicio ->
                             TarjetaServicio(
                                 servicio = servicio,
-                                onClick = { onAbrirServicio(servicio.id) }
+                                onClick = { onAbrirServicio(servicio.id) },
+                                onEliminar = { onEliminarServicio(servicio) }
                             )
                         }
                     }

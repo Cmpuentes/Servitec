@@ -9,7 +9,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,9 +51,11 @@ private val formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 @Composable
 fun TarjetaServicio(
     servicio: ServicioEntity,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onEliminar: () -> Unit = {}
 ){
     val colorScheme = MaterialTheme.colorScheme
+    var confirmarBorrado by rememberSaveable { mutableStateOf(false) }
 
 
     val fechaFormateada = servicio.fecha.format(formatoFecha)
@@ -85,11 +97,12 @@ fun TarjetaServicio(
                 color = colorScheme.onSurfaceVariant
             )
 
-            Divider(modifier = Modifier.padding(vertical = 4.dp), thickness = 0.5.dp, color = colorScheme.outline.copy(alpha = 0.3f))
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), thickness = 0.5.dp, color = colorScheme.outline.copy(alpha = 0.3f))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ){
                 Text(
                     text = fechaFormateada,
@@ -97,8 +110,28 @@ fun TarjetaServicio(
                     color = colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Medium
                 )
+                IconButton(onClick = { confirmarBorrado = true }) {
+                    Icon(Icons.Default.Delete, contentDescription = "Borrar servicio", tint = colorScheme.error)
+                }
             }
         }
+    }
+
+    if (confirmarBorrado) {
+        AlertDialog(
+            onDismissRequest = { confirmarBorrado = false },
+            title = { Text("¿Borrar este servicio?") },
+            text = { Text("Se borrarán sus datos, firmas, fotos y reportes. No se puede deshacer.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    onEliminar()
+                    confirmarBorrado = false
+                }) { Text("Borrar", color = colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmarBorrado = false }) { Text("Cancelar") }
+            }
+        )
     }
 }
 
@@ -116,6 +149,11 @@ fun StatusPill(estado: EstadoServicio) { // O el tipo de dato que uses para el e
             "Pendiente de firmas",
             if (isDark) WarningContainerDark else WarningContainerLight,
             if (isDark) OnWarningContainerDark else OnWarningContainerLight
+        )
+        EstadoServicio.LISTO -> Triple(
+            "Listo para finalizar",
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onPrimaryContainer
         )
         EstadoServicio.EN_PROGRESO -> Triple( // "En progreso"
             "En progreso",

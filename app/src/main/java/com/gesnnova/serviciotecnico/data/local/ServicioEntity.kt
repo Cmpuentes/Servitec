@@ -88,6 +88,9 @@ data class ServicioEntity(
     @Embedded(prefix = "arranque_") val revisionArranque: ItemChecklist = ItemChecklist(),
     val estadoEquipo: EstadoEquipo? = null,
 
+    //Reporte final (null hasta finalizar)
+    val rutaPdf: String? = null,
+
     //Control
     val creadoEn: Long = System.currentTimeMillis(),
     val actualizadoEn: Long = System.currentTimeMillis()

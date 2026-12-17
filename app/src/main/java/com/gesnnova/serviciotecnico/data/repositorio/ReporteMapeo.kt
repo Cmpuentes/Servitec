@@ -1,6 +1,7 @@
 package com.gesnnova.serviciotecnico.data.repositorio
 
 import com.gesnnova.serviciotecnico.data.local.FirmaEntity
+import com.gesnnova.serviciotecnico.data.local.FotoEntity
 import com.gesnnova.serviciotecnico.data.local.ServicioEntity
 import com.gesnnova.serviciotecnico.modelo.TipoFirma
 import com.gesnnova.serviciotecnico.pdf.CondicionesGenerales
@@ -11,6 +12,7 @@ import com.gesnnova.serviciotecnico.pdf.DatosReporte
 import com.gesnnova.serviciotecnico.pdf.Equipo
 import com.gesnnova.serviciotecnico.pdf.FirmaCliente
 import com.gesnnova.serviciotecnico.pdf.FirmasCliente
+import com.gesnnova.serviciotecnico.pdf.FotoReporte
 import com.gesnnova.serviciotecnico.pdf.PreVisita
 import com.gesnnova.serviciotecnico.pdf.Tecnico
 import com.gesnnova.serviciotecnico.pdf.TiemposServicio
@@ -24,7 +26,8 @@ import java.io.File
  */
 fun ServicioEntity.aDatosReporte(
     tecnico: AjustesTecnico,
-    firmas: Map<TipoFirma, FirmaEntity> = emptyMap()
+    firmas: Map<TipoFirma, FirmaEntity> = emptyMap(),
+    fotos: List<FotoEntity> = emptyList()
 ): DatosReporte {
 
     // Cada firma con su imagen y su firmante. Si falta, sale sin imagen
@@ -115,6 +118,12 @@ fun ServicioEntity.aDatosReporte(
             aceptacion = firma(TipoFirma.ACEPTACION),
             inventario = firma(TipoFirma.INVENTARIO)
         ),
-        fotos = emptyList()   // Fase 5
+        // En el orden del anexo; sin leyenda, "Evidencia N"
+        fotos = fotos.mapIndexed { indice, foto ->
+            FotoReporte(
+                archivo = File(foto.ruta),
+                leyenda = foto.leyenda.ifBlank { "Evidencia ${indice + 1}" }
+            )
+        }
     )
 }

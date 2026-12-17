@@ -11,6 +11,8 @@ import com.tom_roush.pdfbox.pdmodel.font.PDFont
 import com.tom_roush.pdfbox.pdmodel.font.PDType0Font
 import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
 import com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
+import com.tom_roush.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState
+import com.tom_roush.pdfbox.util.Matrix
 import java.io.File
 import java.time.format.DateTimeFormatter
 
@@ -27,10 +29,24 @@ object GeneradorReporte {
     private const val PLANTILLA = "plantilla_formatos.pdf"
     private const val FUENTE = "fuentes/Arimo-Regular.ttf"
 
-    fun generar(context: Context, datos: DatosReporte): File{
+    /**
+     * Genera el reporte. Con borrador = true, cada página lleva la marca "BORRADOR"
+     * y se guarda aparte, con un nombre fijo por servicio, para no llenar la carpeta
+     * de vistas previas.
+     */
+    fun generar(
+        context: Context,
+        datos: DatosReporte,
+        borrador: Boolean = false,
+        nombreBorrador: String = "Borrador"
+    ): File{
 
         val casoSeguro = datos.numeroCaso.replace(Regex("[^A-Za-z0-9_-]"), "_").ifBlank { "sin_caso" }
-        val salida = File(context.filesDir, "reportes/Reporte_${casoSeguro}_${datos.tiempos.fecha}.pdf")
+        val salida = if (borrador) {
+            File(context.filesDir, "reportes/borradores/$nombreBorrador.pdf")
+        } else {
+            File(context.filesDir, "reportes/Reporte_${casoSeguro}_${datos.tiempos.fecha}.pdf")
+        }
         salida.parentFile?.mkdirs()
 
         context.assets.open(PLANTILLA).use { entrada ->
@@ -70,11 +86,37 @@ object GeneradorReporte {
                     }
                 agregarAnexoFotos(documento, fuente, datos.numeroCaso, fotos)
 
+                if (borrador) marcarBorrador(documento, fuente)
+
                 documento.save(salida)
             }
         }
 
         return salida
+    }
+
+    /** Escribe "BORRADOR" en diagonal, en gris semitransparente, sobre todas las páginas. */
+    private fun marcarBorrador(documento: PDDocument, fuente: PDFont) {
+        val transparencia = PDExtendedGraphicsState().apply { setNonStrokingAlphaConstant(0.15f) }
+        val texto = "BORRADOR"
+        val tamano = 90f
+
+        documento.pages.forEach { pagina ->
+            val caja = pagina.mediaBox
+            val anchoTexto = fuente.getStringWidth(texto) / 1000 * tamano
+            PDPageContentStream(documento, pagina, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                cs.setGraphicsStateParameters(transparencia)
+                cs.setNonStrokingColor(0.5f, 0.5f, 0.5f)
+                cs.beginText()
+                cs.setFont(fuente, tamano)
+                // Girar 45° alrededor del centro de la página y centrar el texto sobre esa línea
+                val matriz = Matrix.getRotateInstance(Math.toRadians(45.0), caja.width / 2, caja.height / 2)
+                matriz.translate(-anchoTexto / 2, -tamano / 3)
+                cs.setTextMatrix(matriz)
+                cs.showText(texto)
+                cs.endText()
+            }
+        }
     }
 
     private fun llenarAsistencia(

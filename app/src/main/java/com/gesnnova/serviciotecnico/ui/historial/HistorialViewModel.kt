@@ -2,6 +2,7 @@ package com.gesnnova.serviciotecnico.ui.historial
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.gesnnova.serviciotecnico.data.local.ServicioEntity
 import com.gesnnova.serviciotecnico.data.repositorio.ServicioRepositorio
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,5 +30,9 @@ class HistorialViewModel @Inject constructor(
             val id = servicioRepositorio.crearServicio()
             onCreado(id)
         }
+    }
+
+    fun eliminarServicio(servicio: ServicioEntity) {
+        viewModelScope.launch { servicioRepositorio.eliminarServicio(servicio) }
     }
 }

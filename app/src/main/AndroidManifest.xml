@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- La app usa la cámara del teléfono a través de otra app (ACTION_IMAGE_CAPTURE), que no requiere
+         este permiso. Si alguna librería lo declarara, Android exigiría pedirlo antes de abrir la cámara;
+         esta línea lo quita del manifiesto final para evitarlo. -->
+    <uses-permission android:name="android.permission.CAMERA" tools:node="remove" />
+
     <application
         android:name=".ServicioTecnicoApp"
         android:allowBackup="true"
