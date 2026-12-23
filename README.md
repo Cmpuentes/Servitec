@@ -14,14 +14,14 @@ Funciona 100% offline.
 
 ## Estado del proyecto
 
-- [x] **Fase 1 · Motor de generación del PDF**
+- [ ] Fase 1 · Motor de generación del PDF
 - [ ] Fase 2 · Base del proyecto (navegación, Room, Ajustes)
 - [ ] Fase 3 · Captura de datos por pasos
 - [ ] Fase 4 · Firmas (dibujo e imagen)
 - [ ] Fase 5 · Evidencias fotográficas
 - [ ] Fase 6 · Cierre y validación
 - [ ] Fase 7 · PDF completo
-- [ ] Fase 8 · Pulido y pruebas en campo
+- [x] **Fase 8 · Pulido y pruebas en campo**
 
 ## Archivos que no están en el repositorio
 
